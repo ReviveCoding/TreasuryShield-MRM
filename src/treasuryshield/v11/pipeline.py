@@ -502,7 +502,7 @@ def run_challenger_slices(final: pd.DataFrame, finals: dict[str,pd.DataFrame], r
 def run_classifier_calibration() -> pd.DataFrame:
     raw=pd.read_parquet(ROOT/"artifacts"/"stress_event_classification.parquet")
     pre=raw[raw.split.isin(PRELOCK_SPLITS)].copy(); final=raw[raw.split.eq("final_locked")].copy()
-    rows=[]; reliability=[]
+    rows=[]
     for definition in sorted(raw.definition.unique()):
         tr=pre[pre.definition.eq(definition)].dropna(subset=["event","probability"])
         te=final[final.definition.eq(definition)].dropna(subset=["event","probability"])
@@ -527,7 +527,6 @@ def run_classifier_calibration() -> pd.DataFrame:
             order=np.argsort(-p)
             for frac in (.01,.05,.10): record[f"top_{int(frac*100)}pct_capture"]=float(y[order[:max(1,int(len(y)*frac))]].sum()/max(1,y.sum()))
             rows.append(record)
-            for i,g in grouped.iterrows(): reliability.append if False else None
     out=pd.DataFrame(rows);out.to_parquet(ART/"stress_event_probability_calibration.parquet",index=False);return out
 
 
@@ -540,16 +539,20 @@ def run_explanations(pre: pd.DataFrame, final: pd.DataFrame) -> pd.DataFrame:
     rows=[]
     for quarter,sub in final.groupby("report_period"):
         ss=sub.sample(min(5000,len(sub)),random_state=SEED)
-        pi=permutation_importance(model,ss[numeric].fillna(med),ss.q05,n_repeats=3,random_state=SEED,n_jobs=-1)
-        for feature,value in zip(numeric,pi.importances_mean): rows.append({"scope":"quarter","group":quarter,"feature":feature,"importance":float(value),"method":"permutation surrogate fidelity","surrogate_r2":float(model.score(ss[numeric].fillna(med),ss.q05))})
+        quarter_features = ss[numeric].fillna(med)
+        pi=permutation_importance(model,quarter_features,ss.q05,n_repeats=3,random_state=SEED,n_jobs=-1)
+        quarter_r2 = float(model.score(quarter_features, ss.q05))
+        for feature,value in zip(numeric,pi.importances_mean): rows.append({"scope":"quarter","group":quarter,"feature":feature,"importance":float(value),"method":"permutation surrogate fidelity","surrogate_r2":quarter_r2})
     # Local reason codes use the same prelock-fitted explanation surrogate and are descriptive, not causal.
     exemplars=final.nlargest(10,"ood_score")
-    base=float(model.predict(pd.DataFrame([med],columns=numeric))[0])
     for _,row in exemplars.iterrows():
+        features = pd.DataFrame([row[numeric].fillna(med)])
+        prediction = model.predict(features)[0]
         contributions=[]
         for feature in numeric:
-            altered=pd.DataFrame([row[numeric].fillna(med)]);altered[feature]=med[feature]
-            contributions.append((feature,float(model.predict(pd.DataFrame([row[numeric].fillna(med)]))[0]-model.predict(altered)[0])))
+            altered = features.copy()
+            altered[feature] = med[feature]
+            contributions.append((feature,float(prediction - model.predict(altered)[0])))
         for rank,(feature,value) in enumerate(sorted(contributions,key=lambda x:abs(x[1]),reverse=True)[:5],1): rows.append({"scope":"local","group":f"{row.bank_id}_{row.report_period}","feature":feature,"importance":value,"rank":rank,"method":"prelock surrogate leave-one-at-median reason code","surrogate_r2":math.nan})
     out=pd.DataFrame(rows)
     # Preserve v1 gain rows in a normalized schema when columns permit.
