@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import html
 import json
+import os
+import tempfile
+from pathlib import Path
 from datetime import datetime, timezone
 
 import duckdb
@@ -28,7 +31,13 @@ def checkpoint(stage: str, status: str = "completed", details: dict | None = Non
     state["status"] = "RUNNING"
     state["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
     state["stages"][stage] = {"status": status, "at": state["updated_at_utc"], **(details or {})}
-    write_json(path, state)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+    try:
+        write_json(temporary, state)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def completed(stage: str) -> bool:
@@ -36,6 +45,36 @@ def completed(stage: str) -> bool:
     if not path.exists():
         return False
     return json.loads(path.read_text()).get("stages", {}).get(stage, {}).get("status") == "completed"
+
+
+def _read_stage_outputs(specification):
+    values = []
+    for filename, required in specification:
+        path = ART / filename
+        if path.suffix == ".json":
+            value = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(value, dict):
+                raise ValueError(f"Expected an object in {path}")
+        else:
+            value = pd.read_parquet(path)
+        if not set(required).issubset(value):
+            raise ValueError(f"Missing required fields in {path}")
+        values.append(value)
+    return tuple(values)
+
+
+def _resume_stage(stage, specification, compute, *args):
+    if completed(stage):
+        try:
+            return _read_stage_outputs(specification)
+        except (OSError, ValueError, EOFError):
+            pass
+    checkpoint(stage, status="running")
+    compute(*args)
+    values = _read_stage_outputs(specification)
+    details = {"parity": values[0]["prediction_parity_passed"]} if stage == "lightgbm_reproduction" else None
+    checkpoint(stage, details=details)
+    return values
 
 
 def approximate_pit(final: pd.DataFrame) -> pd.DataFrame:
@@ -229,23 +268,29 @@ def main() -> None:
     else:
         selective = run_selective_review(pre, final); checkpoint("selective_review")
     pit = approximate_pit(final)
-    if completed("stress_engine_attribution") and (ART / "stress_engine_attribution.parquet").exists():
-        stress = pd.read_parquet(ART / "stress_engine_attribution.parquet")
-        scenarios = pd.read_parquet(ART / "stress_scenario_design.parquet")
-        decomposition = json.loads((ART / "stress_variance_decomposition.json").read_text())
-    else:
-        stress, scenarios, decomposition = run_stress_attribution(); checkpoint("stress_engine_attribution")
-    if completed("monitoring_state_machine") and (ART / "monitoring_backtest.parquet").exists():
-        monitoring_policy = json.loads((ART / "monitoring_state_machine.json").read_text())
-        monitoring = pd.read_parquet(ART / "monitoring_backtest.parquet")
-    else:
-        monitoring_policy, monitoring = run_monitoring(pre, final, slices); checkpoint("monitoring_state_machine")
-    if completed("lightgbm_reproduction") and (ART / "lightgbm_reproduction.json").exists():
-        reproduction = json.loads((ART / "lightgbm_reproduction.json").read_text())
-        importance = pd.read_parquet(ART / "lightgbm_exact_importance.parquet")
-        shap_frame = pd.read_parquet(ART / "lightgbm_shap.parquet")
-    else:
-        reproduction, importance, shap_frame = reproduce_lightgbm(final); checkpoint("lightgbm_reproduction", details={"parity": reproduction["prediction_parity_passed"]})
+    stress, scenarios, decomposition = _resume_stage(
+        "stress_engine_attribution",
+        [
+            ("stress_engine_attribution.parquet", ("model", "peak_funding_need_proxy")),
+            ("stress_scenario_design.parquet", ("analysis", "model")),
+            ("stress_variance_decomposition.json", ("scenario_assumption_variation_share", "model_variation_share")),
+        ],
+        run_stress_attribution,
+    )
+    monitoring_policy, monitoring = _resume_stage(
+        "monitoring_state_machine",
+        [("monitoring_state_machine.json", ("backtest",)), ("monitoring_backtest.parquet", ("quarter",))],
+        run_monitoring, pre, final, slices,
+    )
+    reproduction, importance, shap_frame = _resume_stage(
+        "lightgbm_reproduction",
+        [
+            ("lightgbm_reproduction.json", ("per_quantile", "prediction_parity_passed")),
+            ("lightgbm_exact_importance.parquet", ("quantile", "gain")),
+            ("lightgbm_shap.parquet", ()),
+        ],
+        reproduce_lightgbm, final,
+    )
     recon = reconciliation(calibration, selective, slices)
     findings = build_findings(calibration, persistence, slices, selective, decomposition, monitoring_policy, reproduction)
     explanation_table = pd.concat([
