@@ -165,3 +165,5 @@ See [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES_v1.2.0.md](RELEASE_NOTES_v1.
 ## License status
 
 No license file has been selected. Publication of the source does not itself grant reuse rights; licensing remains intentionally unchanged pending an owner decision.
+
+[Technical report](TECHNICAL_REPORT.md)
