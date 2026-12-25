@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize TreasuryShield-MRM}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Validating the lower tail of quarterly bank deposit growth}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Validating the lower tail of quarterly bank deposit growth\par}
 
@@ -46,11 +52,11 @@
 
 TreasuryShield estimates the fifth percentile of next-quarter deposit growth. A lower-tail forecast can reproduce exactly and still miss its nominal frequency. This study separates numerical reproduction, probabilistic calibration and the consequences of using the forecast in a stress model.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The aligned exception rate falls below 5\% even though reconstruction matches every saved prediction. The direction of a small uniform shift in the loss can be understood from the exception indicator.
 
-\sub{Forecast origin and target}
+\section{Forecast origin and target}
 
 For bank deposits $D_t$, the one-quarter target is $\log(D_{t+1}/D_t)$ with positive deposits at both dates and continuous quarters. The main sample excludes material merger windows. Features must be available by the forecast origin. Peer groups and preprocessing are fitted within training partitions. Filtered regime probabilities use past observations. Some historical filing amendments cannot be reconstructed exactly.
 
@@ -67,11 +73,45 @@ Frozen B8 quantile forecast & Lower-tail frequency and pinball loss & Eight quar
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/TreasuryShield-MRM/tree/e312f22558a72736f7a5189fb429b2c9864731c8}{\texttt{e312f22558a7}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Time variation inside the locked evaluation}
+
+At origin $t$ retain only banks observed at the required endpoints with the merger and continuity rules satisfied. Compute each bank's exception from that bank's forecast. A transition joins two observations only if they have the same bank identity and successive eligible quarters. Sorting the panel by quarter and differencing neighboring rows would pair unrelated institutions.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16155\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16155\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16155\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16155\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.1769\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.1769\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Origin & \bfseries\color{Teal} Banks & \bfseries\color{Teal} Exceptions & \bfseries\color{Teal} Rate & \bfseries\color{Teal} Pinball & \bfseries\color{Teal} Severity \\
+\midrule
+2024Q1 & 3916 & 202 & 5.16\% & 0.004136 & 0.001150 \\
+2024Q2 & 3878 & 132 & 3.40\% & 0.004044 & 0.000737 \\
+2024Q3 & 3834 & 149 & 3.89\% & 0.004463 & 0.000858 \\
+2024Q4 & 3790 & 104 & 2.74\% & 0.004227 & 0.000523 \\
+2025Q1 & 3745 & 168 & 4.49\% & 0.005399 & 0.002466 \\
+2025Q2 & 3702 & 131 & 3.54\% & 0.003810 & 0.000679 \\
+2025Q3 & 3630 & 185 & 5.10\% & 0.004328 & 0.000982 \\
+2025Q4 & 3592 & 131 & 3.65\% & 0.004182 & 0.000856 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The counts above invert each reported frequency using its quarter-specific denominator. The eight denominators add to 30,087. In 2024Q4 only 104 of 3,790 banks breach the threshold. The next quarter has 168 breaches among 3,745 banks. Its pinball loss and tail severity both rise. Counting exceptions alone would miss that change in the size of the errors. The two quarters with a rate above 5\% are 2024Q1 and 2025Q3.
+
+\subsection{Different resampling questions}
+
+Write $e_{bt}$ for an exception and $w_{bt}$ for the evaluation weight. Within a resample with quarter counts $c_t$, reconstruct both totals before dividing.
+
+\mathline{\hat p(c)={\sum_t c_t\sum_b w_{bt}e_{bt}\over\sum_t c_t\sum_b w_{bt}}.}
+
+The whole-quarter interval is 3.50049\% to 4.44133\%. The bank-block interval is 3.7360\% to 4.22374\%. The reported two-way standard error is 0.00272333 with interval 3.33081\% to 4.61874\%. These address different sources of dependence. A bank block carries an institution's repeated path. A quarter block carries system-wide surprises at a date. With just eight origins, increasing the number of bootstrap draws cannot add new macroeconomic regimes.
+
+The persistence report uses a longer bank-history panel of 162,123 observations with 149,173 valid transitions. The estimated next-quarter rate after an exception is 0.0675517 versus 0.0564904 after a nonexception. Their ratio is 1.1958. The panel rate of 0.0571356 therefore belongs to a different time span from the locked 0.0397477. The conditional difference is descriptive since rates and persistence may both vary by bank.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -103,7 +143,33 @@ The three variance shares exhaust the balanced scenario experiment. The aligned 
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{What the exception frequency says about pinball loss}
+
+
+\section{Attributing the stress calculation}
+
+For a balanced model by scenario grid let $y_{ms}$ be peak funding need. Define the grand mean $\mu$, model deviations $a_m=\bar y_{m\cdot}-\mu$, scenario deviations $b_s=\bar y_{\cdot s}-\mu$, and interaction $r_{ms}=y_{ms}-\mu-a_m-b_s$. Each interaction row and column sums to zero.
+
+\mathline{\sum_{m,s}(y_{ms}-\mu)^2=S\sum_m a_m^2+M\sum_s b_s^2+\sum_{m,s}r_{ms}^2.}
+
+To prove the identity, expand the square. The product of the two main effects sums to zero because their marginal sums vanish. For a term involving $a_m r_{ms}$ the inner sum over $s$ vanishes, and the column argument handles $b_s r_{ms}$. The resulting shares sum to one if the total variation is positive. Reweighting or deleting scenarios can change both the orthogonality and the shares.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.2\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.22\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Model & \bfseries\color{Teal} Peak need & \bfseries\color{Teal} Shortfall & \bfseries\color{Teal} Cost \\
+\midrule
+B10 gru & 6976.12 & 0.0645111 & 0 \\
+B5 linear quantile & 5150.63 & 0.0627333 & 0.000157164 \\
+B7 xgb quantile & 9459.42 & 0.0744 & 0.0680865 \\
+B8 lightgbm quantile & 5232.82 & 0.0629778 & 0 \\
+RAHQ C tree & 10167.6 & 0.0888889 & 0.152908 \\
+RAHQ tree & 8546.08 & 0.0711778 & 0.103521 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The table reproduces the stress engine's proxy units. B8 and the linear quantile specification generate similar average peak needs, despite different forecast architectures. The scenario share of 83.22\% is a property of the balanced grid. It does not say that the model contributes 11.27\% of uncertainty for a bank facing an unobserved shock. The comparison never observes a bank's intraday cash requirements.
+
+\section{What the exception frequency says about pinball loss}
 
 For realized growth $y$ and a forecast $q$ define the quantile loss $\rho_\tau(y-q)=(y-q)(\tau-1\{y<q\})$. Consider shifting all forecasts by the same amount $h$. Keep the weights and cohort fixed and assume no equality at the starting point.
 
@@ -132,31 +198,113 @@ The derivative of weighted mean pinball loss with respect to the common shift is
 
 The first three rates are the lower endpoint, point estimate and upper endpoint of the aligned frequency analysis. The slope interpretation applies with those same weights. Changing to another weighting system changes the objective. Recalibration on these quarters would consume the locked test.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Bank cohorts and the sequence of model choices}
+
+\subsection{What public bank records measure}
+
+{\small\sffamily\color{Muted}A1, p. 6\par}\nopagebreak
+
+Liquidity risk is not only a point-forecast problem. A bank can appear stable on an average or median forecast while being poorly characterized in the severe lower tail, exactly where funding stress becomes operationally important. U.S. supervisory liquidity guidance emphasizes cash-flow projection, funding diversification, stress testing, liquid-asset cushions, contingency funding, and the ability to identify, measure, monitor, and control liquidity risk. TreasuryShield addresses a public-data subset of that problem by forecasting conditional deposit-growth quantiles and then translating the distribution into transparent stress and monitoring proxies.
+
+The primary modeling target is one-quarter bank-level log deposit growth. Two-quarter and four-quarter horizons are secondary. The project focuses on severe deposit contraction because the lower tail is directly relevant to modeled runoff scenarios. It also tracks borrowing substitution and changes in liquid-asset ratios to characterize related funding and buffer responses. These are predictive and scenario questions, not causal questions.
+
+Q05 pinball loss is the pre-registered primary endpoint because it evaluates a conditional lower-tail quantile rather than the center of the distribution. Empirical Q05 exception frequency, Q01 pinball, tail severity, weighted interval score, median absolute error, RMSE, quantile crossing, horizon extensions, and weighted or subgroup metrics are secondary checks. Quantile regression itself follows the general regression-quantile framework introduced by Koenker and Bassett.
+
+\subsection{Population and forecast cutoff}
+
+{\small\sffamily\color{Muted}A1, pp. 9, 10, 11\par}\nopagebreak
+
+The frozen snapshot identifier is fbc0b7b5a2c46fbcc0b5 and contains 425 validated official-source files. The Core Panel uses harmonized U.S. commercial-bank Call Report histories and spans 1984Q1 through 2026Q1. The public Core Panel contains 1,384,379 bank-quarter rows. The Enhanced Panel adds modern FFIEC 031, 041, and 051 fields beginning in 2017Q1. Source amounts are retained in USD thousands unless explicitly rescaled. FR Y-9C holding-company observations are a separate external-validation extension and are not pooled with commercial-bank observations.
+
+For a bank-quarter, the research forecast origin is report-quarter end plus 45 calendar days. This is a conservative public-availability proxy, not the exact historical filing or amendment timestamp. A bank feature can enter a model only if its information date is on or before the forecast origin. Multi-quarter labels require the future quarter and its outcome availability date to exist. Training partitions therefore use outcome-availability cutoffs rather than origin dates alone. Macro real-time experiments use ALFRED quarter-origin vintages where available. H.8 and market series use conservative lags. Exact historical source revisions are not fully reconstructable.
+
+The primary supervised path excludes M\&A and branch-transfer events over the forecast path plus one quarter on either side. Zero-, two-, and no-exclusion-quarter sensitivities are retained. Entity disappearance is not treated as failure. This choice is important because large balance-sheet discontinuities can otherwise masquerade as forecasting skill or error. The historical uninsured-deposit quantity in the long Core Panel is also explicitly treated as a proxy, distinct from direct modern FFIEC estimates.
+
+A central report-design requirement is to prevent confirmatory evidence from being mixed with later diagnostics. TreasuryShield therefore uses an explicit evidence hierarchy. C1 evidence is the pre-registered model-development and untouched final locked period. C2 is logically separated independent validation of the frozen outputs. D1 is post-model diagnostic work introduced in v1.1. H1 is v1.2 validation hardening that retests D1 findings with more robust panel-aware inference, corrected definitions, the actual stress engine, and exact model reproduction. E1 covers secondary exploratory extensions. P1 is reserved for future genuinely unseen outcomes.
+
+\subsection{Competing quantile models}
+
+{\small\sffamily\color{Muted}A1, pp. 12, 13\par}\nopagebreak
+
+RAHQ-C could be preferred only if it achieved at least 3\% lower primary Q05 pinball loss than the best credible simple challenger on both the pre-2024 stress-fold average and the locked holdout, without a paired 95\% block interval indicating material harm. It also had to reduce severe tail underestimation, keep absolute Q05 coverage error within 2 percentage points of nominal and no worse than the challenger by more than 1 point, preserve median absolute error within 5\%, and avoid greater than 10\% primary-tail deterioration in a predeclared material subgroup. Runtime, memory, perturbation stability, calibration, ablations, and operational complexity also had to support the increment. If performance was economically and statistically indistinguishable, the rule selected the simpler credible model.
+
+The project intentionally evaluates invalid negative controls to make leakage risk visible rather than implicit. Random splitting, future-label contamination, full-sample preprocessing, future-smoothed HMM states, revised macro data where vintage-aware data should be used, and uncontrolled M\&A rows are isolated as invalid experiments. They are never eligible production candidates. This design asks not only whether a model performs well, but also whether apparently attractive performance can be created by violating the information clock.
+
+Numeric missing values use train-fitted median imputation with missingness indicators. Linear models additionally use train-fitted 0.5th and 99.5th percentile clipping and scaling. Trees retain raw extremes unless a specific sensitivity changes that decision. Learned peers, regimes, imputation, scaling, calibration, and hyperparameters are all fitted inside the relevant training partition. Hyperparameter search uses bounded Optuna trials with inner temporal folds. Expensive CPU models may use deterministic training subsamples, but all eligible test rows are scored. After model choice, retraining on all permissible pre-holdout outcomes is allowed only with frozen settings.
+
+Primary paired inference resamples whole time blocks so all banks in a selected block move together. Bank-cluster and crossed bank/time-block resampling provide dependence sensitivities. v1.2 hardening additionally uses quarter-block, bank-cluster, and two-way approaches and Holm adjustment for secondary slice comparisons. The project therefore avoids treating 30,087 bank-quarter rows as 30,087 independent time observations. This is especially important because the final period contains only eight time clusters.
+
+\subsection{Why the more elaborate model did not advance}
+
+{\small\sffamily\color{Muted}A1, pp. 14, 15\par}\nopagebreak
+
+The strongest pre-lock story is not that a sophisticated proposed model dominated. B8 LightGBM produced an equal-episode mean Q05 pinball loss of 0.006167 across the GFC, pandemic, and tightening episodes. RAHQ-C tree and neural variants did not clear the preregistered improvement and stability gates. The best RAHQ-C entry shown in the frozen development report, RAHQ-C NN adaptive, had equal-episode mean Q05 loss 0.006299, approximately 2.1\% worse than B8. Other RAHQ-C variants were farther behind and, in several cases, materially worse on coverage stability.
+
+The failed complexity hypothesis is a positive research outcome. The preregistration explicitly allowed a null or simple-challenger win. This prevents the project from redefining success after observing the holdout. It also aligns with supervisory stress-model principles that favor simpler and more transparent approaches where they remain robust and fit for purpose.
+
+The final locked benchmark evaluates the fixed roster on the 2024+ forecast-origin period. B8 LightGBM achieved Q05 pinball 0.004323, Q05 empirical frequency 0.039951, Q01 pinball 0.001379, and median absolute error 0.031580. The ranking depends on the metric. B10 GRU had a slightly lower median MAE of 0.030551, but the project's pre-registered primary objective is the Q05 lower-tail loss rather than the center of the distribution.
+
+\subsection{Frozen replication and exception persistence}
+
+{\small\sffamily\color{Muted}A1, pp. 17, 18\par}\nopagebreak
+
+The validation track independently rejoins final predictions to source-derived future targets, recalculates quantile metrics, checks source and target information clocks, verifies frozen hashes, compares fixed challengers on identical bank-origin rows, reviews outcome behavior, examines stress translation, and records material findings with affected use, remediation, owner role, and status. All 30,087 final prediction rows reconciled to the target table. The validator found zero future-dated bank features, zero future ALFRED vintages on final rows, and no postprocessed quantile crossing.
+
+The independent project label ACCEPT WITH LIMITATIONS is not a supervisory designation. It means that the model is suitable for controlled research and shadow monitoring under explicit limitations, not that it is approved for liquidity-risk decisions. This distinction is consistent with the model-risk principle that model use must remain aligned to purpose, materiality, data quality, and risk.
+
+The v1 confirmatory result reported empirical Q05 frequency 0.039951 against nominal 0.05. The v1.2 aligned panel-aware hardening analysis estimated 0.0397477. The corresponding whole-quarter interval was 0.0350049 to 0.0444133. The bank-cluster interval was 0.0373600 to 0.0422374. And the two-way interval was 0.0333081 to 0.0461874. All three point estimates are the same aligned exception rate, but the uncertainty changes with the dependence assumption. The final conclusion is conservative miscalibration, not perfect calibration.
+
+Within-bank persistence also matters. Aggregate Q05 exception probability was 5.65\% after a non-exception and 6.76\% after an exception, for a repeat-risk ratio of approximately 1.20. The project therefore avoids a forced IID interpretation and uses clustered or block inference.
+
+\subsection{Triage for severe exceptions}
+
+{\small\sffamily\color{Muted}A1, p. 20\par}\nopagebreak
+
+A frozen combined policy reviews approximately 9.27\% of rows under a nominal 10\% budget and captures 28.61\% of severe tail misses. The quarter-block capture interval is 24.62\% to 32.64\%. the bank-cluster interval is 22.68\% to 34.89\%. Random 10\% review captures approximately 10\% by construction, so the frozen combined policy achieves 2.86x lift. A disagreement-only single-signal policy captures 29.95\%, but it is evaluated as a diagnostic signal rather than the frozen combined operating rule.
+
+The practical interpretation is resource allocation. A model that cannot eliminate all tail errors can still support a control process if disagreement, OOD, missingness, or predictive-width signals identify where manual review is most valuable. A production implementation would need actual reviewer outcomes, time cost, false-positive burden, escalation quality, and decision impact, none of which are measured here.
+
+\subsection{The stress engine and its variance components}
+
+{\small\sffamily\color{Muted}A1, pp. 21, 22, 24\par}\nopagebreak
+
+The stress layer translates forecast distributions into institution-specific, marketwide, and combined outflow proxies across 7-, 30-, and 90-day horizons. Cash and haircut-adjusted securities form a limited liquid-resource proxy. H.8 provides an aggregate market path shape and is never treated as bank-level weekly data. Public filings do not reveal contractual cash-flow ladders, depositor concentration, collateral encumbrance, committed facilities, or operational availability of contingency sources. Accordingly, Peak Funding Need (PFN), shortfall probability, liquidity runway, reverse runoff, and recovery actions are research proxies only.
+
+The base stress report evaluates 3,592 bank profiles, with a stratified 250-bank set used for selected dependence, reverse-stress, and recovery sensitivities. Under the reported base setup, mean shortfall probabilities were approximately 2.49\% for the market scenario, 2.96\% for the institution-specific scenario, and 6.37\% for the combined scenario. These levels are scenario outputs, not empirical failure probabilities.
+
+The engine compares independent, Gaussian, Student-t, and empirical quarter-block dependence specifications on common profiles. Reverse stress solves for the minimum deposit-runoff assumption that creates a shortfall at the selected horizon. A breaking runoff above 100\% is labeled unreachable rather than reported as a feasible threshold. Recovery minimizes assumed action cost subject to the modeled gap, capacity, timing, haircut, and access constraints. Facility and collateral values remain assumptions, not operational rights.
+
+Scenario assumptions account for 83.22\% of PFN proxy variation, model choice for 11.27\%, and model-scenario interaction for 5.51\%. Within this balanced TreasuryShield design, scenario specification affects stress output much more than swapping among the tested frozen models. It does not establish that scenario risk is always more important than model risk in real bank liquidity management. The result is nevertheless important for governance. Model validation that focuses exclusively on forecast accuracy can miss a larger source of uncertainty downstream in scenario specification. The 2024 BIS review of liquidity stress testing similarly highlights scenario assumptions, outflow rates, price declines, HQLA treatment, exposure concentrations, management responses, bank/NBFI interactions, and second-round effects as continuing methodological challenges.
+
+Leading Q05 features include four-quarter deposit-growth volatility, lagged quarter-over-quarter deposit growth, loan/deposit ratio, lagged year-over-year deposit growth, the uninsured-deposit proxy share, and deposit-growth acceleration. These features most strongly affect the reproduced tree ensemble, subject to correlated-feature and proxy limitations.
+
+\subsection{Prospective comparison and model reconstruction}
+
+{\small\sffamily\color{Muted}A1, pp. 27, 29\par}\nopagebreak
+
+The next research step should not be another retrospective architecture search on the same locked period. Repeatedly using the final holdout to redefine slices, thresholds, calibration, or model design would gradually convert the locked set into development data. Priority goes to genuinely new outcomes first, richer liquidity data second, operational-control evaluation third, and new model complexity last.
+
+For the P0 prospective test, the champion, feature definitions, source clocks, calibration policy, slice registry, selective-review rule, and monitoring thresholds should remain frozen until the new outcomes are scored.
+
+The exact LightGBM reconstruction and frozen hashes provide a separate reproducibility control for explanation. The seven reproduced quantile models match the stored locked predictions exactly, which prevents a surrogate explanation from being presented as if it described the original champion. The report retains this distinction throughout.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad forecast quarter}
 
 Rebuild filing availability at each origin and compare predictions at all seven quantiles. For inference retain complete quarters and recompute weights in each resample. Before investigating the 19 material slices, reproduce the exposure filter and multiplicity correction from the same version.
 
-\sub{Statistical considerations}
 
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
 
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
+\section{Study records and references}
 
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
-\chaptertitle{05\quad SOURCES}{Evidence and references}
-
-\sub{TreasuryShield-MRM}
-
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/README.md}{Project documentation}}
 
@@ -168,13 +316,31 @@ Choose temporal blocks to preserve the dependence relevant to the outcome. Carry
 
 \entry{R5}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/reports/v1_2/04_stress_engine_attribution_report.html}{reports/\allowbreak{}v1\_\allowbreak{}2/\allowbreak{}04\_\allowbreak{}stress\_\allowbreak{}engine\_\allowbreak{}attribution\_\allowbreak{}report.html}}
 
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/reports/v1_2/00_methodology_sources.md}{reports/\allowbreak{}v1\_\allowbreak{}2/\allowbreak{}00\_\allowbreak{}methodology\_\allowbreak{}sources.md}}
+
+\entry{E2}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/RELEASE_NOTES_v1.2.0.md}{RELEASE\_\allowbreak{}NOTES\_\allowbreak{}v1.2.0.md}}
+
+\entry{A1}{Jinwoo Bae. \emph{TreasuryShield-MRM}. Author archive. Page references identify the material adapted in the experimental account.}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Regression quantiles [M1] motivate the asymmetric loss. Interval evaluation [M2] distinguishes coverage and dependence. Point forecast theory [M3] links the loss to the target quantile. The resampling unit is the entire forecast quarter.
 
+
+
+\textsf{\color{Teal}[S1]} The public bank data define filing-level inputs. Customer withdrawal behavior remains outside these observations.
+
+\textsf{\color{Teal}[S2]} Multiple slice diagnostics require a prespecified family of tests and a multiplicity rule before a subgroup count can guide investigation.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.2307/1913643}{R. Koenker and G. Bassett (1978). Regression Quantiles. Econometrica. 10.2307/1913643}}
 
@@ -184,9 +350,17 @@ Regression quantiles [M1] motivate the asymmetric loss. Interval evaluation [M2]
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://banks.data.fdic.gov/bankfind-suite/bulkData/bulkDataDownload}{Federal Deposit Insurance Corporation. BankFind Suite, financial data downloads.}}
+
+\entry{S2}{\href{https://www.jstor.org/stable/4615733}{Sture Holm (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6, 65-70.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/TreasuryShield-MRM}{ReviveCoding / TreasuryShield-MRM}\par}
 
