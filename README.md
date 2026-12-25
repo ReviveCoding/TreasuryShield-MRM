@@ -166,4 +166,6 @@ See [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES_v1.2.0.md](RELEASE_NOTES_v1.
 
 No license file has been selected. Publication of the source does not itself grant reuse rights; licensing remains intentionally unchanged pending an owner decision.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)

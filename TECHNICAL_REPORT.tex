@@ -1,0 +1,193 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Validating the lower tail of quarterly bank deposit growth},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize TreasuryShield-MRM}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Validating the lower tail of quarterly bank deposit growth}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Validating the lower tail of quarterly bank deposit growth\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+TreasuryShield estimates the fifth percentile of next-quarter deposit growth. A lower-tail forecast can reproduce exactly and still miss its nominal frequency. This study separates numerical reproduction, probabilistic calibration and the consequences of using the forecast in a stress model.
+
+\sub{Main finding}
+
+The aligned exception rate falls below 5\% even though reconstruction matches every saved prediction. The direction of a small uniform shift in the loss can be understood from the exception indicator.
+
+\sub{Forecast origin and target}
+
+For bank deposits $D_t$, the one-quarter target is $\log(D_{t+1}/D_t)$ with positive deposits at both dates and continuous quarters. The main sample excludes material merger windows. Features must be available by the forecast origin. Peer groups and preprocessing are fitted within training partitions. Filtered regime probabilities use past observations. Some historical filing amendments cannot be reconstructed exactly.
+
+The frozen B8 LightGBM quantile model entered a locked evaluation of 30,087 bank-origin rows from 4,017 banks over eight quarters. Its equal-bank fifth-percentile pinball loss was 0.004323. An exception occurs when observed growth falls below the predicted fifth percentile.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Frozen B8 quantile forecast & Lower-tail frequency and pinball loss & Eight quarters \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/TreasuryShield-MRM/tree/e312f22558a72736f7a5189fb429b2c9864731c8}{\texttt{e312f22558a7}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Validation results}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-9pt\relax}>{\raggedright\arraybackslash}p{0.6\dimexpr\linewidth-9pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Question & \bfseries\color{Teal} Result \\
+\midrule
+Can the fitted recipe be reconstructed? & Zero maximum absolute difference over 30,087 rows and seven quantiles \\
+Does the aligned exception frequency equal 5\%? & 3.975\%, with a whole-quarter 95\% interval of 3.501\% to 4.441\% \\
+How concentrated are severe misses? & Reviewing 10\% captured 28.61\% of severe misses \\
+Where does miscalibration persist? & 19 material slices after exposure and multiplicity checks \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The v1.2 aligned rate sits 1.025 percentage points below nominal. Preserve the original v1 estimate of 3.995\% separately. The review policy captures 2.86 times the share expected under random review but still misses most severe cases. Eight forecast quarters limit how much time variation resampling can represent.
+
+\sub{Stress translation}
+
+In the balanced peak-funding-need proxy experiment, scenario assumptions account for 83.22\% of variance, model choice 11.27\% and their interaction 5.51\%. This partition depends on the scenarios included. Use the v1.2 manifest to reproduce the frozen recipe before comparing stress assumptions. The public filings do not identify individual deposit contracts or a bank's internal liquidity position.
+
+\sub{Numerical check}
+
+\mathline{83.22+11.27+5.51=100.00}
+
+The three variance shares exhaust the balanced scenario experiment. The aligned exception interval ends 0.559 percentage points below nominal. That conclusion concerns the evaluated quarters and their weights.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{What the exception frequency says about pinball loss}
+
+For realized growth $y$ and a forecast $q$ define the quantile loss $\rho_\tau(y-q)=(y-q)(\tau-1\{y<q\})$. Consider shifting all forecasts by the same amount $h$. Keep the weights and cohort fixed and assume no equality at the starting point.
+
+\sub{Proposition}
+
+The derivative of weighted mean pinball loss with respect to the common shift is the weighted exception frequency minus the quantile level.
+
+\mathline{L'(0)=\frac{\sum_i w_i 1\{y_i<q_i\}}{\sum_i w_i}-\tau .}
+
+\textbf{Derivation.} When $y_i>q_i+h$ the contribution has slope $-\tau$. Below the shifted prediction its slope is $1-\tau$. Average the two slopes. At a tie the left and right derivatives use strict and weak inequalities respectively. The result describes a local empirical direction. It supplies neither an optimal step size nor an out-of-period guarantee.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Exception rate, \% & \bfseries\color{Teal} Loss slope at 5\% & \bfseries\color{Teal} Gap, percentage points \\
+\midrule
+3.501 & \ensuremath{-}0.01499 & \ensuremath{-}1.499 \\
+3.975 & \ensuremath{-}0.01025 & \ensuremath{-}1.025 \\
+4.441 & \ensuremath{-}0.00559 & \ensuremath{-}0.559 \\
+5 & 0 & 0 \\
+6 & 0.01 & 1 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The first three rates are the lower endpoint, point estimate and upper endpoint of the aligned frequency analysis. The slope interpretation applies with those same weights. Changing to another weighting system changes the objective. Recalibration on these quarters would consume the locked test.
+
+\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+\kicker{Audit unit\quad forecast quarter}
+
+Rebuild filing availability at each origin and compare predictions at all seven quantiles. For inference retain complete quarters and recompute weights in each resample. Before investigating the 19 material slices, reproduce the exposure filter and multiplicity correction from the same version.
+
+\sub{Statistical considerations}
+
+At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
+
+For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
+
+\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
+
+Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
+
+Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{TreasuryShield-MRM}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/data/manifests/target_registry.csv}{data/\allowbreak{}manifests/\allowbreak{}target\_\allowbreak{}registry.csv}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/reports/v1_2/08_v1_2_reproducibility_manifest.md}{reports/\allowbreak{}v1\_\allowbreak{}2/\allowbreak{}08\_\allowbreak{}v1\_\allowbreak{}2\_\allowbreak{}reproducibility\_\allowbreak{}manifest.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/reports/v1_2/02_panel_calibration_report.html}{reports/\allowbreak{}v1\_\allowbreak{}2/\allowbreak{}02\_\allowbreak{}panel\_\allowbreak{}calibration\_\allowbreak{}report.html}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/TreasuryShield-MRM/blob/e312f22558a72736f7a5189fb429b2c9864731c8/reports/v1_2/04_stress_engine_attribution_report.html}{reports/\allowbreak{}v1\_\allowbreak{}2/\allowbreak{}04\_\allowbreak{}stress\_\allowbreak{}engine\_\allowbreak{}attribution\_\allowbreak{}report.html}}
+
+\endgroup
+
+\sub{Methods and data}
+
+Regression quantiles [M1] motivate the asymmetric loss. Interval evaluation [M2] distinguishes coverage and dependence. Point forecast theory [M3] links the loss to the target quantile. The resampling unit is the entire forecast quarter.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.2307/1913643}{R. Koenker and G. Bassett (1978). Regression Quantiles. Econometrica. 10.2307/1913643}}
+
+\entry{M2}{\href{https://doi.org/10.2307/2527341}{P. Christoffersen (1998). Evaluating Interval Forecasts. International Economic Review. 10.2307/2527341}}
+
+\entry{M3}{\href{https://doi.org/10.1198/jasa.2011.r10138}{T. Gneiting (2011). Making and Evaluating Point Forecasts. JASA. 10.1198/jasa.2011.r10138}}
+
+\entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/TreasuryShield-MRM}{ReviveCoding / TreasuryShield-MRM}\par}
+
+\end{document}
